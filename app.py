@@ -4,107 +4,114 @@ import numpy as np
 import io
 import re
 
-# 1. إعدادات الصفحة الاحترافية
+# 1. إعدادات الصفحة الاحترافية المطلقة
 st.set_page_config(
     page_title="Surveying Traverse Pro | Eng. Amr Gamal", 
     page_icon="👑", 
     layout="centered"
 )
 
-# 2. اللمسات السحرية: خلفية نيون مساحية متحركة متوافقة مع كل المتصفحات + الفوتر بالواتساب
+# 2. هندسة الديكور والنيون (إخفاء ستريم ليت + تشغيل الـ Hyper Neon Grid)
 st.markdown("""
     <style>
-    /* خلفية نيون متحركة وشبكة هندسية مضمونة */
+    /* 🛑 إخفاء هوية ستريم ليت تماماً من الشاشة */
+    #MainMenu {visibility: hidden;}
+    header {visibility: hidden;}
+    footer {visibility: hidden;}
+    div[data-testid="stStatusWidget"] {visibility: hidden;}
+    .viewerBadge {display: none !important;}
+    
+    /* 🟢 خلفية نيون مساحية شبكية متحركة وقوية جداً */
     .stApp {
-        background-color: #0a0f0b;
+        background-color: #050a06;
         background-image: 
-            linear-gradient(rgba(0, 255, 102, 0.05) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(0, 255, 102, 0.05) 1px, transparent 1px);
-        background-size: 30px 30px;
+            linear-gradient(rgba(0, 255, 102, 0.15) 1.5px, transparent 1.5px),
+            linear-gradient(90deg, rgba(0, 255, 102, 0.15) 1.5px, transparent 1.5px);
+        background-size: 40px 40px;
         color: #E5E9E6;
-        animation: gridMove 20s linear infinite;
+        animation: gridMove 15s linear infinite;
     }
     
     @keyframes gridMove {
         0% { background-position: 0 0; }
-        100% { background-position: 30px 60px; }
+        100% { background-position: 40px 80px; }
     }
     
-    /* ستايل العناوين بالنيون المشع */
+    /* العناوين بالنيون المشع الضخم */
     h1 {
         color: #00FF66 !important;
         font-family: 'Segoe UI', Arial, sans-serif;
-        text-shadow: 0px 0px 15px rgba(0, 255, 102, 0.7), 0px 0px 30px rgba(0, 255, 102, 0.3) !important;
+        text-shadow: 0px 0px 20px #00FF66, 0px 0px 40px rgba(0, 255, 102, 0.6) !important;
         text-align: center;
         font-weight: 900 !important;
     }
     h2, h3 {
         color: #00FF66 !important;
-        text-shadow: 0px 0px 10px rgba(0, 255, 102, 0.4) !important;
+        text-shadow: 0px 0px 12px rgba(0, 255, 102, 0.6) !important;
     }
     
-    /* لمسة حواف نيون فسفوري للقوائم والجداول وخانات الإدخال */
+    /* تقوية حواف النيون للقوائم والجداول والملفات */
     div[data-baseweb="select"], div[data-baseweb="input"], .stDataFrame, div[data-testid="stFileUploader"] {
-        border: 1px solid #00FF66 !important;
-        box-shadow: 0px 0px 15px rgba(0, 255, 102, 0.2) !important;
-        border-radius: 12px !important;
-        background-color: rgba(10, 15, 10, 0.9) !important;
+        border: 2px solid #00FF66 !important;
+        box-shadow: 0px 0px 20px rgba(0, 255, 102, 0.3) !important;
+        border-radius: 14px !important;
+        background-color: rgba(5, 10, 5, 0.95) !important;
     }
     
-    /* تخصيص زرار الحساب الأخضر المتوهج */
+    /* زرار الحساب الأخضر الناري */
     .stButton>button {
-        background: linear-gradient(135deg, #00FF66, #009933) !important;
-        color: #050505 !important;
+        background: linear-gradient(135deg, #00FF66, #00aa3a) !important;
+        color: #000000 !important;
         border-radius: 12px !important;
         border: none !important;
         font-weight: bold !important;
-        font-size: 16px !important;
-        padding: 12px 24px !important;
-        box-shadow: 0 4px 20px rgba(0, 255, 102, 0.4);
+        font-size: 17px !important;
+        padding: 14px 28px !important;
+        box-shadow: 0 4px 25px rgba(0, 255, 102, 0.5);
         transition: all 0.3s ease;
     }
     .stButton>button:hover {
         transform: scale(1.02);
-        box-shadow: 0 6px 30px #00FF66 !important;
+        box-shadow: 0 6px 35px #00FF66 !important;
     }
     
-    /* كروت نتائج نيون ذهبي */
+    /* كروت نيون ذهبي للنتائج */
     div[data-testid="stMetric"] {
-        background: rgba(15, 20, 15, 0.9) !important;
-        border: 1px solid #FFCC00 !important;
-        box-shadow: 0px 0px 15px rgba(255, 204, 0, 0.2) !important;
+        background: rgba(10, 15, 10, 0.95) !important;
+        border: 2px solid #FFCC00 !important;
+        box-shadow: 0px 0px 20px rgba(255, 204, 0, 0.3) !important;
         padding: 15px !important;
         border-radius: 12px !important;
     }
     div[data-testid="stMetricValue"] {
         color: #FFCC00 !important;
-        text-shadow: 0px 0px 10px rgba(255, 204, 0, 0.5);
+        text-shadow: 0px 0px 12px rgba(255, 204, 0, 0.6);
     }
     
-    /* تصميم الفوتر الملكي مع زرار الواتساب المضيء */
+    /* الفوتر الملكي الفخم للبراند الشخصي */
     .footer {
         position: relative;
         width: 100%;
-        background: rgba(5, 10, 5, 0.95);
-        color: #889988;
+        background: #020502;
+        color: #a0b0a0;
         text-align: center;
-        padding: 25px 0;
-        font-size: 14px;
-        border-top: 2px solid #00FF66;
-        margin-top: 70px;
-        border-radius: 20px 20px 0 0;
-        box-shadow: 0px -10px 25px rgba(0, 255, 102, 0.1);
+        padding: 30px 0;
+        font-size: 15px;
+        border-top: 3px solid #00FF66;
+        margin-top: 80px;
+        border-radius: 25px 25px 0 0;
+        box-shadow: 0px -15px 35px rgba(0, 255, 102, 0.15);
     }
     .whatsapp-btn {
         display: inline-flex;
         align-items: center;
         background-color: #25D366;
         color: white !important;
-        padding: 8px 16px;
+        padding: 10px 20px;
         border-radius: 50px;
         text-decoration: none !important;
         font-weight: bold;
-        margin-top: 10px;
+        margin-top: 15px;
         box-shadow: 0px 0px 15px rgba(37, 211, 102, 0.5);
         transition: 0.3s;
     }
@@ -113,14 +120,14 @@ st.markdown("""
         box-shadow: 0px 0px 25px #25D366;
     }
     .whatsapp-icon {
-        width: 20px;
-        height: 20px;
+        width: 22px;
+        height: 22px;
         margin-left: 8px;
     }
     </style>
     """, unsafe_allow_html=True)
 
-# --- دالة المعالجة الفائقة والقاطعة لأي نوع ملف (SDR / TXT) ---
+# --- دالة المعالجة الفائقة والقاطعة لأي نوع ملف (SDR / TXT / CSV) ---
 def super_parse_file(file_bytes):
     points = []
     try:
@@ -183,7 +190,7 @@ def super_parse_file(file_bytes):
 # --- واجهة المستخدم الأساسية ---
 
 st.title("👑 SURVEYING TRAVERSE PRO")
-st.markdown("<p style='text-align: center; color: #00FF66; font-size: 18px; font-weight: bold;'>PREMIUM EDITION • DEVELOPED FOR ENG. AMR GAMAL</p>", unsafe_allow_html=True)
+st.markdown("<p style='text-align: center; color: #00FF66; font-size: 19px; font-weight: bold; letter-spacing: 1px;'>PREMIUM EDITION • DEVELOPED FOR ENG. AMR GAMAL</p>", unsafe_allow_html=True)
 st.divider()
 
 uploaded_file = st.file_uploader("📂 اسحب وأفلت ملف الترافيرس هنا (SDR, TXT, CSV)", type=["csv", "txt", "sdr"])
@@ -267,53 +274,4 @@ if uploaded_file is not None:
                         st.metric(label="الخطأ في الـ Northing (ΔN)", value=f"{error_N:.3f} متر")
                     with res_col2:
                         st.metric(label="الخطأ في المنسوب (ΔZ)", value=f"{error_Z:.3f} متر")
-                        st.metric(label="نسبة دقة الترافيرس الفعلية", value=precision_string)
-                    
-                    st.markdown(f"<h3 style='text-align: center; color: #FFCC00 !important;'>خطأ القفل الكلي: {linear_error:.3f} متر</h3>", unsafe_allow_html=True)
-                    
-                    if precision_x >= limit:
-                        st.success("🎉 الشغل مـقـبـول هندسياً ومطابق للمواصفات الفنية المعتمدة!")
-                    else:
-                        st.error("🚨 الشغل مـرفـوض! دقة الرفع أقل من الحد المسموح به للمشروع.")
-                    
-                    df['Corrected_Easting'] = df['Easting'] - (df['Cumulative_Dist'] / total_perimeter) * error_E
-                    df['Corrected_Northing'] = df['Northing'] - (df['Cumulative_Dist'] / total_perimeter) * error_N
-                    
-                    st.subheader("✅ جدول الإحداثيات المصححة النهائية المعتمدة:")
-                    show_cols = []
-                    if 'Point_ID' in df.columns: show_cols.append('Point_ID')
-                    show_cols.extend(['Corrected_Easting', 'Corrected_Northing'])
-                    if 'Elevation' in df.columns: 
-                        df['Corrected_Elevation'] = df['Elevation'] - (df['Cumulative_Dist'] / total_perimeter) * error_Z
-                        show_cols.append('Corrected_Elevation')
-                    if 'Code' in df.columns: show_cols.append('Code')
-                    
-                    final_df = df[show_cols].copy()
-                    final_df.columns = [col.replace('Corrected_', '') for col in final_df.columns]
-                    st.dataframe(final_df)
-                    
-                    buffer = io.BytesIO()
-                    with pd.ExcelWriter(buffer, engine='xlsxwriter') as writer:
-                        final_df.to_excel(writer, index=False, sheet_name='Corrected_Data')
-                    st.download_button(
-                        label="📥 تحميل ورقة البيانات المصححة المعتمدة (Excel)",
-                        data=buffer.getvalue(),
-                        file_name="Final_Corrected_Traverse.xlsx",
-                        mime="application/vnd.ms-excel"
-                    )
-            else:
-                st.error("❌ عذراً، لم نجد أعمدة الإحداثيات الأساسية في الملف المرفوع.")
-    except Exception as e:
-        st.error(f"حدث خطأ داخلي في معالجة البيانات: {e}")
-
-# --- شريط حقوق الملكية الملكي مع لوجو ورابط واتساب مباشر للمهندس عمرو جمال ---
-st.markdown("""
-    <div class='footer'>
-        <p>🏗️ <b>Surveying Traverse Pro</b> | صُمم هذا البرنامج بأعلى معايير الدقة والجمالية لأعمال المساحة الفنية</p>
-        <p>جميع الحقوق محفوظة © 2026 للمهندس <a href='https://github.com/AmrGamalAwad' target='_blank'>عمرو جمال عوض</a> 👑</p>
-        <a href='https://wa.me/201033873551' target='_blank' class='whatsapp-btn'>
-            <span>تواصل عبر الواتساب: 01033873551</span>
-            <img class='whatsapp-icon' src='https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg' alt='WhatsApp'>
-        </a>
-    </div>
-    """, unsafe_allow_html=True)
+                        st.metric(label="نسبة دقة الت
